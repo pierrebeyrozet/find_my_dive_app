@@ -1,4 +1,14 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) project that shows the contents of the `dive_events` table from a [Supabase](https://supabase.com) database.
+
+## Supabase setup
+
+Copy `.env.example` to `.env.local` and set `POSTGRES_URL` to your project's pooler connection string (Supabase Dashboard → Project Settings → Database → Connection string):
+
+```bash
+POSTGRES_URL=postgresql://postgres.<project-ref>:<password>@<region>.pooler.supabase.com:6543/postgres
+```
+
+The home page queries the database with [`postgres`](https://github.com/porsager/postgres) on every request, so the result is always fresh.
 
 ## Getting Started
 
