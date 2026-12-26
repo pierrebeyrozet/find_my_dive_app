@@ -1,8 +1,13 @@
 import { Suspense } from "react";
 
-import DiveEventsTable from "./ui/dive-events-table";
+import type { RawSearchParams } from "./lib/filters";
+import DiveEventsView from "./ui/dive-events-view";
 
-export default function Home() {
+export default function Home({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-16">
       <header className="space-y-2">
@@ -10,28 +15,32 @@ export default function Home() {
           Find My Dive
         </p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Dive events
+          Find a dive
         </h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
-          Live data read from your Supabase database on every request.
+          Filter the schedule by date, dive site, or charter to find the right
+          trip.
         </p>
       </header>
 
-      <Suspense fallback={<TableSkeleton />}>
-        <DiveEventsTable />
+      <Suspense fallback={<ResultsSkeleton />}>
+        <DiveEventsView searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-function TableSkeleton() {
+function ResultsSkeleton() {
   return (
-    <div className="flex flex-col gap-4" aria-hidden="true">
-      <div className="flex items-baseline justify-between">
-        <div className="h-4 w-28 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-        <div className="h-4 w-16 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+    <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="h-44 animate-pulse rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900" />
+      <div className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between">
+          <div className="h-4 w-24 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+          <div className="h-4 w-16 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+        </div>
+        <div className="h-64 animate-pulse rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900" />
       </div>
-      <div className="h-72 animate-pulse rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900" />
     </div>
   );
 }

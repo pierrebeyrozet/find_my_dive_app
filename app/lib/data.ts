@@ -1,5 +1,7 @@
 import postgres, { type Sql } from "postgres";
 
+import type { DiveFilters } from "./filters";
+
 let client: Sql | null = null;
 
 export function isDatabaseConfigured(): boolean {
@@ -41,8 +43,26 @@ export type DiveEvent = {
   charter_name: string | null;
 };
 
-export async function fetchDiveEvents(): Promise<DiveEvent[]> {
+export async function fetchDiveEvents(
+  filters: DiveFilters,
+): Promise<DiveEvent[]> {
   const sql = getDb();
+
+  const conditions = [
+    filters.from ? sql`datetime >= ${filters.from}::date` : null,
+    !filters.from && !filters.includePast ? sql`datetime >= now()` : null,
+    filters.to
+      ? sql`datetime < (${filters.to}::date + interval '1 day')`
+      : null,
+    filters.q
+      ? sql`strpos(lower(name), ${filters.q.toLowerCase()}) > 0`
+      : null,
+    filters.charter ? sql`charter_name = ${filters.charter}` : null,
+  ].filter(Boolean);
+
+  const where = conditions.length
+    ? sql` where ${sql` and `.join(conditions)}`
+    : sql``;
 
   return sql<DiveEvent[]>`
     select
@@ -54,7 +74,21 @@ export async function fetchDiveEvents(): Promise<DiveEvent[]> {
       spaces,
       charter_name
     from dive_events
-    order by datetime desc
+    ${where}
+    order by datetime asc
     limit 500
   `;
+}
+
+export async function fetchCharterNames(): Promise<string[]> {
+  const sql = getDb();
+
+  const rows = await sql<{ charter_name: string }[]>`
+    select distinct charter_name
+    from dive_events
+    where charter_name is not null and charter_name <> ''
+    order by charter_name asc
+  `;
+
+  return rows.map((row) => row.charter_name);
 }
